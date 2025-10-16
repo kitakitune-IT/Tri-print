@@ -1,0 +1,10 @@
+# URL書き換えエンジンを有効にする
+RewriteEngine On
+
+# アクセスされたURLが、実在するファイル名ではない場合
+RewriteCond %{REQUEST_FILENAME} !-f
+# アクセスされたURLが、実在するディレクトリ名ではない場合
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# 全てのアクセスをindex.phpに集める
+RewriteRule ^(.*)$ index.php [QSA,L]

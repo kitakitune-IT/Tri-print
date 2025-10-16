@@ -127,3 +127,8 @@
     ```sql
     DELETE tags FROM tags LEFT JOIN article_tags ON tags.id = article_tags.tag_id WHERE article_tags.tag_id IS NULL;
     ```
+
+
+  index.phpに対して、不正なパスを受け付ける形になってしまっていないかを確認して対策を取る
+
+  htaccessに対して、実在するファイルへのアクセスというか、許可されたふぁるへのアクセスかどうかを判定するようにしたい

@@ -6,6 +6,9 @@ CREATE TABLE IF NOT EXISTS users ( --ユーザー
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+INSERT INTO users (id, username, hash) VALUES (1, 'anonymous', 'dummy_hash');
+-- 必ず後で消去すること、ログイン未実装時のもの
+
 CREATE TABLE IF NOT EXISTS articles ( --　記事テーブル
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
