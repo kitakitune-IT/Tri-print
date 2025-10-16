@@ -1,0 +1,9 @@
+# Docker volumes
+db-data/
+es-data/
+
+# Vendor directories (for PHP packages)
+vendor/
+
+# Environment file (important for security)
+.env
