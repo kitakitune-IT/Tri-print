@@ -1,0 +1,78 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0; /* ★これが隙間をなくすための最も重要な設定 */
+  font-family: sans-serif; /* サイト全体の基本フォントもここで設定すると良い */
+}
+/* --- ヘッダー全体のスタイル --- */
+.site-header {
+    background-color: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 0 20px; /* 左右に余白 */
+    overflow-x: auto; /* ★横幅が足りない時にスクロールバーを出す設定 */
+    background-color: #49f35f; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    min-width: 800px; /* ★ヘッダーの最小幅を指定。これより狭くなるとスクロール */
+}
+
+
+/* --- 上の段のレイアウト --- */
+.header-top {
+    display: flex; /* ★中の要素を横並びにする */
+    justify-content: space-between; /* ★左右の要素を両端に配置する */
+    align-items: center; /* 上下の高さを中央揃えにする */
+    height: 60px; /* 上の段の高さ */
+}
+
+.header-left, .header-right {
+    display: flex; /* 各グループ内の要素も横並びに */
+    align-items: center;
+    gap: 15px; /* 要素間の余白 */
+}
+
+
+/* --- 下の段のレイアウト --- */
+.header-bottom ul {
+    display: flex; /* ★リストの項目を横並びにする */
+    list-style: none; /* リストの黒丸を消す */
+    margin: 0;
+    padding: 0;
+    gap: 20px; /* 項目間の余白 */
+    height: 40px; /* 下の段の高さ */
+    align-items: center;
+}
+
+
+/* --- 各パーツの仮スタイル --- */
+.site-logo {
+    font-size: 24px;
+    font-weight: bold;
+    text-decoration: none;
+    color: #333;
+}
+
+.search-button {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #333;
+    white-space: nowrap; /* ★ボタンの文字が改行しないようにする */
+}
+.btn-primary {
+    background-color: #007bff;
+    color: #fff;
+    border-color: #007bff;
+}

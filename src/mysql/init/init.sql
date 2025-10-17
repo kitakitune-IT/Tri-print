@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS users ( --ユーザー
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(100) NULL, -- NULLを許可
     hash VARCHAR(255) NOT NULL, -- password_hash()で生成した文字列を保存
+
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -12,6 +13,7 @@ INSERT INTO users (id, username, hash) VALUES (1, 'anonymous', 'dummy_hash');
 CREATE TABLE IF NOT EXISTS articles ( --　記事テーブル
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
+    isPrivate BOOLEAN DEFAULT 0,
     title VARCHAR(255) NOT NULL,
     content MEDIUMTEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -50,3 +52,8 @@ CREATE TABLE IF NOT EXISTS comments ( --コメントテーブル
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
 );
+
+-- 開発用のダミー記事データ
+INSERT INTO articles (user_id, title, content) VALUES
+(1, '最初の投稿です', 'これはテスト投稿の本文です。DockerとPHPの環境構築が完了しました。'),
+(1, '2つ目の記事', 'MySQLへの接続も成功し、ダミーデータを表示できています。');

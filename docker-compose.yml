@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "8888:80"
+    volumes:
+      - ./src:/var/www/html
+    depends_on: # <--- 変更箇所
+      db:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: tri_print_db
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck: # <--- 追加箇所
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  elasticsearch:
+    image: elasticsearch:8.10.4
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    ports:
+      - "9201:9200"
+      - "9301:9300"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    healthcheck: # <--- 追加箇所
+      test: ["CMD-SHELL", "curl -s http://localhost:9200"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
+  es-data:
