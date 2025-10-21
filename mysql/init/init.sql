@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users ( -- ユーザー
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO users (id, username, hash) VALUES (1, 'anonymous', 'dummy_hash');
+INSERT INTO users (id, username, hash) VALUES (1, 'anonymous', '$2y$10$g7mR/QeJ5v0C/8Y5i81LTO.upr.u03.951i.2hFmEPa3L.Yk5qBym');
 -- 必ず後で消去すること、ログイン未実装時のもの
 
 CREATE TABLE IF NOT EXISTS articles ( -- 記事テーブル

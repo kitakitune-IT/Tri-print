@@ -1,6 +1,9 @@
 <?php
 header('Content-Type: text/html; charset=UTF-8');
 define('_APP_EXEC', true);
+
+session_start();
+
 require_once 'common/db_connect.php';
 /**
  * このアプリケーションの全てのアクセスの入り口
@@ -20,14 +23,37 @@ $path = ltrim($request_uri, '/');
 $segments = explode('/', $path);
 $page_segment = $segments[0] ?? ''; 
 
+if ($page_segment === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
+
+    $stmt = $pdo->prepare("SELECT id, hash FROM users WHERE username = ?");
+    $stmt->execute([$username]);
+    $user = $stmt->fetch();
+
+    // trim() は念のため残しておきます
+    if ($user && password_verify(trim($password), trim($user['hash']))) {
+        session_regenerate_id(true); // これでエラーが出なくなる
+        $_SESSION['user_id'] = $user['id'];
+        
+        header('Location: /'); // これでエラーが出なくなる
+        exit;
+    } else {
+        // ページ側（login.php）にエラーメッセージを渡す
+        $error_message = 'ユーザー名またはパスワードが正しくありません。';
+    }
+}
+
 switch ($page_segment) {
-    case 'debug_charset': // ★ この3行を追加
-        $page_to_load = 'debug_charset.php';
-        break;
     case '':
+
     case 'top':
         $page_to_load = 'pages/home.php';
         // JSは不要
+        break;
+
+    case 'login':
+        $page_to_load = 'pages/login.php';
         break;
 
     case 'article':
