@@ -18,7 +18,12 @@ docker logs [サービス名]
 コンテナのログを確認することができるよ
 エラーメッセージなど、何が起こっているかを確認するために使える、多分いっぱい使う
 
+docker-compose logs db
+
 docker-compose down -v
 これは使用注意
 データベースを初期化するらしい
 init.sqlを編集、つまりデータベースの形が変更されたときに使うことになるよ
+
+docker-compose exec db bash //bashに入る
+mysql -u root -p'root_password' tri_print_db　//dbに入る

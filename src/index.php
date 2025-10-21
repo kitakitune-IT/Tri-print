@@ -1,10 +1,10 @@
 <?php
+header('Content-Type: text/html; charset=UTF-8');
+define('_APP_EXEC', true);
+require_once 'common/db_connect.php';
 /**
  * このアプリケーションの全てのアクセスの入り口
  */
-
-// このファイルが実行された証として、合言葉を定義する
-define('_APP_EXEC', true);
 
 // DB接続ファイルを読み込む
 require_once 'common/db_connect.php';
@@ -21,6 +21,9 @@ $segments = explode('/', $path);
 $page_segment = $segments[0] ?? ''; 
 
 switch ($page_segment) {
+    case 'debug_charset': // ★ この3行を追加
+        $page_to_load = 'debug_charset.php';
+        break;
     case '':
     case 'top':
         $page_to_load = 'pages/home.php';

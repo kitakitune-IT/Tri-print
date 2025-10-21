@@ -1,27 +1,24 @@
 <?php
 if (!defined('_APP_EXEC')) { die('不正なアクセスです。'); }
 
-// .envファイルから環境変数を読み込む (より安全な方法)
-// require_once __DIR__ . '/vendor/autoload.php';
-// $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/..'); // srcフォルダの一個上
-// $dotenv->load();
+date_default_timezone_set('Asia/Tokyo');
 
-// docker-compose.ymlで設定した値
-$db_host = 'db'; // サービス名
+$db_host = 'db';
 $db_name = 'tri_print_db';
 $db_user = 'root';
-$db_pass = 'root_password'; // docker-compose.ymlで設定したパスワード
+$db_pass = 'root_password';
 
 $dsn = "mysql:host={$db_host};dbname={$db_name};charset=utf8mb4";
 
 try {
-    // PDOインスタンスを作成
+    // ★ 接続オプションに INIT_COMMAND を戻す
     $pdo = new PDO($dsn, $db_user, $db_pass, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4' // ★ これを推奨
     ]);
+
 } catch (PDOException $e) {
-    // 接続失敗時はエラーメッセージを表示して終了
     header('Content-Type: text/plain; charset=UTF-8', true, 500);
     exit('データベース接続に失敗しました: ' . $e->getMessage());
 }

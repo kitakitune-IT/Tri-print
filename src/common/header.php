@@ -1,5 +1,6 @@
 <?php
 // このファイルが司令塔(index.php)経由で実行されたかを確認する
+header('Content-Type: text/html; charset=UTF-8');
 if (!defined('_APP_EXEC')) {
     die('不正なアクセスです。');
 }

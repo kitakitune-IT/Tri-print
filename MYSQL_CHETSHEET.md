@@ -1,0 +1,1 @@
+docker-compose exec db mysql -u root -p'root_password' tri_print_db -e "SELECT * FROM articles;"
