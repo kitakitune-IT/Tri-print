@@ -6,13 +6,20 @@ if (!defined('_APP_EXEC')) {
     die('不正なアクセスです。');
 }
 
+// $css_files は index.php で定義される (なければ空配列)
+$css_files = $css_files ?? [];
+$css_files[] = '/assets/css/style.css';
 ?>
 <!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <title>Tri-Print</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <?php if (isset($css_files) && is_array($css_files)): ?>
+        <?php foreach (array_unique($css_files) as $file): ?>
+            <link rel="stylesheet" href="<?php echo htmlspecialchars($file, ENT_QUOTES, 'UTF-8'); ?>">
+        <?php endforeach; ?>
+    <?php endif; ?>
 </head>
 <body>
     <header class="site-header">
