@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 デコーダー/エンコーダー</title>
+    <style>
+        /* 基本設定 */
+        html, body {
+            height: 100%;
+            margin: 0;
+            font-family: sans-serif;
+            background: #f4f4f4;
+        }
+        /* 全体をフレックスコンテナ（縦方向）にする */
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh; /* ビューポートの高さ全体 */
+        }
+        
+        /* ヘッダーとボタンエリア */
+        header {
+            padding: 15px 20px;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-bottom: 1px solid #ddd;
+            flex-shrink: 0; /* ヘッダーは縮まない */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h2 {
+            margin: 0;
+            font-size: 1.2em;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            color: white;
+        }
+        #encodeBtn { background: #007bff; }
+        #decodeBtn { background: #28a745; }
+        #saveBtn   { background: #17a2b8; }
+        #clearBtn  { background: #dc3545; }
+
+        /* メインの2カラムエリア */
+        .main-content {
+            display: flex;
+            flex: 1; /* 残りの高さをすべて使う */
+            padding: 10px;
+            gap: 10px;
+        }
+
+        /* 左右のペイン（入力/出力） */
+        .pane {
+            flex: 1; /* 左右均等に分割 */
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            overflow: hidden; /* textareaがはみ出ないように */
+        }
+        .pane-header {
+            padding: 8px 12px;
+            background: #f0f0f0;
+            border-bottom: 1px solid #ccc;
+            font-weight: bold;
+        }
+        textarea {
+            flex: 1; /* ペインの残り高さをすべて使う */
+            border: none;
+            padding: 10px;
+            margin: 0;
+            font-family: monospace;
+            font-size: 14px;
+            resize: none; /* リサイズを無効化 */
+            box-sizing: border-box; /* paddingを含めてサイズ計算 */
+        }
+        textarea:focus {
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <h2>Base64 デコーダー / エンコーダー</h2>
+            <div class="buttons">
+                <button id="encodeBtn">エンコード →</button>
+                <button id="decodeBtn">← デコード</button>
+                <button id="saveBtn">🗂️ 出力を保存</button>
+                <button id="clearBtn">🗑️ クリア</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            
+            <div class="pane">
+                <div class="pane-header">入力 (左)</div>
+                <textarea id="input" placeholder="ここに文字列またはBase64を入力..."></textarea>
+            </div>
+            
+            <div class="pane">
+                <div class="pane-header">出力 (右)</div>
+                <textarea id="output" readonly placeholder="結果がここに表示されます..."></textarea>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const inputArea = document.getElementById('input');
+        const outputArea = document.getElementById('output');
+
+        // --- 日本語（マルチバイト文字）対応のヘルパー関数 ---
+
+        // 文字列 (UTF-8) -> Base64
+        function utf8ToBase64(str) {
+            try {
+                // 1. 文字列をUTF-8のURIコンポーネントにエンコード
+                // 2. %xx をバイナリ文字に変換
+                const utf8Encoded = encodeURIComponent(str)
+                    .replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1));
+                // 3. btoaでBase64にエンコード
+                return btoa(utf8Encoded);
+            } catch (e) {
+                return 'エンコードエラー: ' + e.message;
+            }
+        }
+
+        // Base64 -> 文字列 (UTF-8)
+        function base64ToUtf8(base64Str) {
+            try {
+                // 1. atobでデコード（バイナリ文字列が返る）
+                const decoded = atob(base64Str);
+                // 2. バイナリ文字列をUTF-8としてデコードし、日本語に戻す
+                const utf8Decoded = decodeURIComponent(
+                    Array.prototype.map.call(decoded, (c) => {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                    }).join('')
+                );
+                return utf8Decoded;
+            } catch (e) {
+                return 'デコードエラー: 入力が正しいBase64形式か確認してください。\n' + e.message;
+            }
+        }
+
+        // --- イベントリスナー ---
+
+        // エンコード (左 -> 右)
+        document.getElementById('encodeBtn').addEventListener('click', () => {
+            outputArea.value = utf8ToBase64(inputArea.value);
+        });
+
+        // デコード (左 -> 右)
+        document.getElementById('decodeBtn').addEventListener('click', () => {
+            outputArea.value = base64ToUtf8(inputArea.value);
+        });
+
+        // クリア
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            inputArea.value = '';
+            outputArea.value = '';
+        });
+
+        // 出力（右側）をファイルとして保存
+        document.getElementById('saveBtn').addEventListener('click', () => {
+            const textToSave = outputArea.value;
+            if (!textToSave) {
+                alert("保存する内容がありません。");
+                return;
+            }
+            
+            // Blobオブジェクトを作成
+            const blob = new Blob([textToSave], { type: 'text/plain;charset=utf-8' });
+            
+            // ダウンロード用のリンクを作成
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'output.txt'; // ダウンロードするファイル名
+            
+            // リンクをクリック（してダウンロードを実行）
+            document.body.appendChild(a); // DOMに追加しないとFirefoxで動作しない場合がある
+            a.click();
+            
+            // 後処理
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href); // オブジェクトURLを解放
+        });
+    </script>
+
+</body>
+</html>
