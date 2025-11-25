@@ -22,24 +22,22 @@ if (!defined('_APP_EXEC')) {
         <div class="md-toolbar">
             
             <div class="md-btn-group md-dropdown">
-                <button type="button" id="md-h-insert" class="md-btn md-btn-main">見出し 1</button>
+                <button type="button" id="md-h-insert" class="md-btn md-btn-main">見出し 1 (#)</button>
                 <button type="button" id="md-h-toggle" class="md-btn md-btn-toggle">▼</button>
-            <div id="md-h-menu" class="md-dropdown-menu hidden">
-                    <button type="button" class="md-dropdown-item" data-syntax="# ">見出し 1</button>
-                    <button type="button" class="md-dropdown-item" data-syntax="## ">見出し 2</button>
-                    <button type="button" class="md-dropdown-item" data-syntax="### ">見出し 3</button>
-                    <button type="button" class="md-dropdown-item" data-syntax="#### ">見出し 4</button>
-                    <button type="button" class="md-dropdown-item" data-syntax="##### ">見出し 5</button>
-                    <button type="button" class="md-dropdown-item" data-syntax="###### ">見出し 6</button>
+                <div id="md-h-menu" class="md-dropdown-menu hidden">
+                    <button type="button" class="md-dropdown-item" data-syntax="# ">見出し 1 (#)</button>
+                    <button type="button" class="md-dropdown-item" data-syntax="## ">見出し 2 (##)</button>
+                    <button type="button" class="md-dropdown-item" data-syntax="### ">見出し 3 (###)</button>
+                    <button type="button" class="md-dropdown-item" data-syntax="#### ">見出し 4 (####)</button>
+                    <button type="button" class="md-dropdown-item" data-syntax="##### ">見出し 5 (#####)</button>
+                    <button type="button" class="md-dropdown-item" data-syntax="###### ">見出し 6 (######)</button>
                 </div>
             </div>
-
-            <button type="button" id="md-bold" class="md-btn" data-wrap="**">太字</button>
-            <button type="button" id="md-italic" class="md-btn" data-wrap="*">斜体</button>
-            <button type="button" id="md-quote" class="md-btn" data-prefix="> ">引用</button>
+            <button type="button" id="md-bold" class="md-btn" data-wrap="**">**B** (太字)</button>
+            <button type="button" id="md-italic" class="md-btn" data-wrap="*">*I* (斜体)</button>
+            <button type="button" id="md-quote" class="md-btn" data-prefix="> ">&gt; (引用)</button>
             <button type="button" id="md-ul" class="md-btn" data-prefix="- ">• (リスト)</button>
             <button type="button" id="md-ol" class="md-btn" data-prefix="1. ">1. (番号リスト)</button>
-
             <div class="md-table-controls">
                 <button type="button" id="md-table-insert" class="md-btn">表を挿入</button>
                 <label>行:</label>
@@ -47,6 +45,12 @@ if (!defined('_APP_EXEC')) {
                 <label>列:</label>
                 <input type="number" id="md-table-cols" value="3" min="1" max="10">
             </div>
+            
+            <div class="md-helper-toggle">
+                <input type="checkbox" id="md-helper-check" checked>
+                <label for="md-helper-check">ヘルパーテキスト</label>
+            </div>
+
         </div>
 
         <div class="post-editor-area">

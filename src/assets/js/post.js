@@ -5,6 +5,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 0. 共通要素の取得 ---
     const contentInput = document.getElementById('post-content');
     const previewOutput = document.getElementById('post-preview');
+    
+    // ★★★★★ ここから変更 ★★★★★
+    // プレースホルダー機能のための要素
+    const helperCheck = document.getElementById('md-helper-check');
+    // HTMLに要素がなくてもエラーにならないよう、nullチェック
+    let isPlaceholderEnabled = helperCheck ? helperCheck.checked : false;
+    
+    if (helperCheck) {
+        helperCheck.addEventListener('change', () => {
+            isPlaceholderEnabled = helperCheck.checked;
+        });
+    }
+
+    // プレースホルダーテキストの定義 (table_cell を復活)
+    const PLACEHOLDERS = {
+        text: 'ここに文章を入力',
+        heading: 'ここに見出しが入ります',
+        quote: '引用文 (空行で引用を終了)',
+        table_cell: '(空行で表を終了)'
+    };
+    // ★★★★★ ここまで変更 ★★★★★
+
 
     // ===================================
     // --- 1. タグ入力処理 ---
@@ -15,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const tagWarning = document.getElementById('tag-limit-warning');
     let tags = []; 
     const TAG_LIMIT = 10; 
+
     function updateTagsUI() {
         tagsUI.innerHTML = ''; 
         tags.forEach(tag => {
@@ -67,7 +90,11 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error('Marked.jsが読み込まれていません。');
         previewOutput.innerText = 'プレビュー機能の読み込みに失敗しました。';
     } else {
-        marked.setOptions({ sanitize: true });
+        marked.setOptions({
+            sanitize: true, 
+            breaks: true 
+        });
+        
         previewOutput.innerHTML = marked.parse(contentInput.value || '');
         contentInput.addEventListener('input', (e) => {
             previewOutput.innerHTML = marked.parse(e.target.value);
@@ -84,115 +111,122 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===================================
 
     // --- 汎用的な構文挿入関数 (変更なし) ---
-    function insertSyntax(prefix, suffix = '') {
+    function insertSyntax(prefix, suffix = '', placeholder) {
         const start = contentInput.selectionStart;
         const end = contentInput.selectionEnd;
         const text = contentInput.value;
-        const selectedText = text.substring(start, end);
-        const replacement = prefix + selectedText + suffix;
-        contentInput.value = text.substring(0, start) + replacement + text.substring(end);
-        if (start === end) {
-            contentInput.setSelectionRange(start + prefix.length, start + prefix.length);
+
+        if (isPlaceholderEnabled && placeholder && start === end) {
+            const fullInsertion = prefix + placeholder + suffix;
+            contentInput.value = text.substring(0, start) + fullInsertion + text.substring(end);
+
+            const highlightStart = start + prefix.length;
+            const highlightEnd = highlightStart + placeholder.length;
+            contentInput.focus();
+            contentInput.setSelectionRange(highlightStart, highlightEnd);
+        
         } else {
-            contentInput.setSelectionRange(start + replacement.length, start + replacement.length);
+            const selectedText = text.substring(start, end);
+            const replacement = prefix + selectedText + suffix;
+            contentInput.value = text.substring(0, start) + replacement + text.substring(end);
+
+            if (start === end) {
+                contentInput.setSelectionRange(start + prefix.length, start + prefix.length);
+            } else {
+                contentInput.setSelectionRange(start + replacement.length, start + replacement.length);
+            }
+            contentInput.focus();
         }
-        contentInput.focus();
         updatePreview();
     }
-    function insertLinePrefix(prefix) {
+    
+    function insertLinePrefix(prefix, placeholder) {
         const start = contentInput.selectionStart;
         const end = contentInput.selectionEnd;
         let text = contentInput.value;
         let lineStart = text.lastIndexOf('\n', start - 1) + 1;
-        let selectedLines = text.substring(lineStart, end);
-        let newLines = selectedLines.split('\n').map(line => prefix + line).join('\n');
-        if (start === end) {
-            newLines = prefix + text.substring(lineStart, end);
+
+        if (isPlaceholderEnabled && placeholder && start === end) {
+            const fullInsertion = prefix + placeholder;
+            contentInput.value = text.substring(0, lineStart) + fullInsertion + text.substring(lineStart, end) + text.substring(end);
+            
+            const highlightStart = lineStart + prefix.length;
+            const highlightEnd = highlightStart + placeholder.length;
+            contentInput.focus();
+            contentInput.setSelectionRange(highlightStart, highlightEnd);
+        
+        } else {
+            let selectedLines = text.substring(lineStart, end);
+            let newLines = selectedLines.split('\n').map(line => prefix + line).join('\n');
+            if (start === end) { 
+                newLines = prefix + text.substring(lineStart, end);
+            }
+
+            contentInput.value = text.substring(0, lineStart) + newLines + text.substring(end);
+            contentInput.focus();
+            contentInput.setSelectionRange(start + prefix.length, end + (newLines.length - (selectedLines || '').length));
         }
-        contentInput.value = text.substring(0, lineStart) + newLines + text.substring(end);
-        contentInput.focus();
-        contentInput.setSelectionRange(start + prefix.length, end + (newLines.length - (selectedLines || '').length));
         updatePreview();
     }
 
 
     // --- 各ボタンへのイベント割り当て ---
+    // (見出し、太字、斜体、引用、リスト、番号リスト は変更なし)
 
-    // ★★★★★ ここから変更 ★★★★★
     // 1. 見出しプルダウン
-    let currentHeadingSyntax = '# '; // ★ デフォルトを '## ' から '# ' に変更
+    let currentHeadingSyntax = '# '; 
     const hInsertBtn = document.getElementById('md-h-insert');
     const hToggleBtn = document.getElementById('md-h-toggle');
     const hMenu = document.getElementById('md-h-menu');
     let isHeadingMenuOpen = false;
-
     function setHeadingMenuOpen(isOpen) {
         isHeadingMenuOpen = isOpen;
-        if (isOpen) {
-            hMenu.classList.remove('hidden');
-        } else {
-            hMenu.classList.add('hidden');
-        }
+        if (isOpen) { hMenu.classList.remove('hidden'); } else { hMenu.classList.add('hidden'); }
     }
-    
-    // ★ 選択状態をUIに反映する関数を追加
     function updateHeadingSelection(selectedItem) {
-        // 1. まず全ての .selected を外す
         hMenu.querySelectorAll('.md-dropdown-item').forEach(item => {
             item.classList.remove('selected');
         });
-        // 2. 選択されたものに .selected を付ける
-        if(selectedItem) {
-            selectedItem.classList.add('selected');
-        }
+        if(selectedItem) { selectedItem.classList.add('selected'); }
     }
-
-    hToggleBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        setHeadingMenuOpen(!isHeadingMenuOpen); 
-    });
-
+    hToggleBtn.addEventListener('click', (e) => { e.preventDefault(); setHeadingMenuOpen(!isHeadingMenuOpen); });
     hMenu.querySelectorAll('.md-dropdown-item').forEach(item => {
-        // ★ 初期状態（見出し1）を選択済みにする
-        if (item.getAttribute('data-syntax') === currentHeadingSyntax) {
-            updateHeadingSelection(item);
-        }
-        
-        // ★ クリック時のロジックを修正
+        if (item.getAttribute('data-syntax') === currentHeadingSyntax) { updateHeadingSelection(item); }
         item.addEventListener('click', (e) => {
             e.preventDefault();
-            const target = e.currentTarget; // e.target から e.currentTarget に変更
+            const target = e.currentTarget; 
             currentHeadingSyntax = target.getAttribute('data-syntax');
             hInsertBtn.innerText = target.innerText; 
-            setHeadingMenuOpen(false); // 選択したら閉じる
-            updateHeadingSelection(target); // ★ 選択状態のUIを更新
+            setHeadingMenuOpen(false); 
+            updateHeadingSelection(target); 
         });
     });
-
     hInsertBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        insertLinePrefix(currentHeadingSyntax); 
+        insertLinePrefix(currentHeadingSyntax, PLACEHOLDERS.heading); 
     });
-    // ★★★★★ ここまで変更 ★★★★★
 
-
-    // (2. 太字, 3. 斜体, 4. 引用, 5. リスト, 6. 番号リスト は変更なし)
+    // 2. 太字 (B)
     document.getElementById('md-bold').addEventListener('click', (e) => {
         e.preventDefault();
-        insertSyntax('**', '**');
+        insertSyntax('**', '**', PLACEHOLDERS.text);
     });
+    // 3. 斜体 (I)
     document.getElementById('md-italic').addEventListener('click', (e) => {
         e.preventDefault();
-        insertSyntax('*', '*');
+        insertSyntax('*', '*', PLACEHOLDERS.text);
     });
+    // 4. 引用 (>)
     document.getElementById('md-quote').addEventListener('click', (e) => {
         e.preventDefault();
-        insertLinePrefix('> ');
+        insertLinePrefix('> ', PLACEHOLDERS.quote);
     });
+    // 5. リスト (-)
     document.getElementById('md-ul').addEventListener('click', (e) => {
         e.preventDefault();
-        insertLinePrefix('- ');
+        insertLinePrefix('- ', PLACEHOLDERS.text);
     });
+    // 6. 番号付きリスト (1.)
     document.getElementById('md-ol').addEventListener('click', (e) => {
         e.preventDefault();
         const start = contentInput.selectionStart;
@@ -205,13 +239,15 @@ document.addEventListener('DOMContentLoaded', () => {
             let newLines = selectedLines.split('\n').map(line => (count++) + '. ' + line).join('\n');
             contentInput.value = text.substring(0, lineStart) + newLines + text.substring(end);
             contentInput.focus();
+            contentInput.setSelectionRange(start, end + (newLines.length - selectedLines.length));
+            updatePreview();
         } else {
-            insertLinePrefix('1. ');
+            insertLinePrefix('1. ', PLACEHOLDERS.text);
         }
-        updatePreview();
     });
 
-    // 7. テーブル (変更なし)
+    // ★★★★★ ここから変更 ★★★★★
+    // 7. テーブル (プレースホルダー 'テキスト' を1マスだけ挿入)
     const tableInsertBtn = document.getElementById('md-table-insert');
     
     tableInsertBtn.addEventListener('click', (e) => {
@@ -219,20 +255,62 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = document.getElementById('md-table-rows').value || 3;
         const cols = document.getElementById('md-table-cols').value || 3;
         
+        // グローバルなプレースホルダーを使用
+        const placeholderText = PLACEHOLDERS.table_cell;
+
         let table = '\n'; 
         table += '|';
         for (let c = 0; c < cols; c++) table += ' 見出し |';
         table += '\n';
+        
         table += '|';
-        for (let c = 0; c < cols; c++) table += ' :--- |';
+        for (let c = 0; c < cols; c++) {
+            // 1列目だけ 'テキスト' の文字幅に合わせる
+            if (c === 0) {
+                // 'テキスト' (半角4文字) に合わせる
+                table += ` :---- |`;
+            } else {
+                table += ' :--- |';
+            }
+        }
         table += '\n';
+        
         for (let r = 0; r < rows - 1; r++) { 
             table += '|';
-            for (let c = 0; c < cols; c++) table += ' 　T |'; 
+            for (let c = 0; c < cols; c++) {
+                // 1行目・1列目のセルにだけプレースホルダーを挿入
+                if (r === 0 && c === 0) {
+                    table += ` ${placeholderText} |`;
+                } else {
+                    table += ' 　　 |'; //
+                }
+            }
             table += '\n';
         }
-        insertSyntax(table);
+        
+        // ハイライト機能 のため、insertSyntax を使わずに手動で挿入
+        const start = contentInput.selectionStart;
+        const text = contentInput.value;
+        contentInput.value = text.substring(0, start) + table + text.substring(start);
+        contentInput.focus();
+
+        // ヘルパーが有効な場合のみハイライト
+        if (isPlaceholderEnabled) {
+            // 挿入したテーブル内のプレースホルダーテキスト を探す
+            const placeholderIndex = start + table.indexOf(placeholderText);
+            if (placeholderIndex > start) {
+                const highlightStart = placeholderIndex;
+                const highlightEnd = placeholderIndex + placeholderText.length;
+                contentInput.setSelectionRange(highlightStart, highlightEnd);
+            }
+        } else {
+            // カーソルを末尾に
+            contentInput.setSelectionRange(start + table.length, start + table.length);
+        }
+        updatePreview();
     });
+    // ★★★★★ ここまで変更 ★★★★★
+
 
     // --- メニューの外側をクリックしたら閉じる処理 ---
     // (変更なし)

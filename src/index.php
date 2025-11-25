@@ -46,10 +46,10 @@ if ($page_segment === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // trim() は念のため残しておきます
     if ($user && password_verify(trim($password), trim($user['hash']))) {
-        session_regenerate_id(true); // これでエラーが出なくなる
+        session_regenerate_id(true); 
         $_SESSION['user_id'] = $user['id'];
         
-        header('Location: /'); // これでエラーが出なくなる
+        header('Location: /'); 
         exit;
     } else {
         // ページ側（login.php）にエラーメッセージを渡す
@@ -62,7 +62,6 @@ switch ($page_segment) {
 
     case 'top':
         $page_to_load = 'pages/home.php';
-        // JSは不要
         break;
 
     case 'login':

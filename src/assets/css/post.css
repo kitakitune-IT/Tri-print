@@ -57,8 +57,6 @@
     font-size: 1em;
     min-width: 200px;
 }
-/* .hidden はファイルの末尾に移動 */
-
 
 /* 4. Markdownツールバー (変更なし) */
 .md-toolbar {
@@ -113,8 +111,6 @@
     gap: 5px;
     min-width: 150px;
 }
-
-/* ★★★★★ ここから変更 ★★★★★ */
 .md-dropdown-item {
     padding: 8px 12px;
     cursor: pointer;
@@ -126,12 +122,10 @@
 .md-dropdown-item:hover {
     background-color: #f0f0f0;
 }
-/* 選択中の項目を明示するスタイルを追加 */
-.md-dropdown-item.selected {
+.md-dropdown-item.selected { 
     background-color: #e0e0e0;
     font-weight: bold;
 }
-/* ★★★★★ ここまで変更 ★★★★★ */
 
 /* 4c. テーブルコントロール (変更なし) */
 .md-table-controls {
@@ -159,6 +153,19 @@
     border-radius: 4px;
 }
 
+/* 4d. ヘルパーテキスト切り替え (これが無いとJSがエラーになる) */
+.md-helper-toggle {
+    margin-left: auto; /* ★ これで右端に寄せる */
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9em;
+    padding-right: 10px; /* ツールバー右端の余白 */
+}
+.md-helper-toggle label {
+    cursor: pointer;
+    user-select: none; /* ラベル選択を無効化 */
+}
 
 /* (5. 本文入力エリア, 6. プレビュー は変更なし) */
 .post-editor-area {
@@ -234,9 +241,7 @@
     padding: 6px 13px;
 }
 
-/* ★★★★★ ここから変更 ★★★★★ */
-/* .hidden をファイルの末尾に移動 (優先度を最大化) */
+/* ( .hidden は変更なし、末尾に配置) */
 .hidden {
     display: none;
 }
-/* ★★★★★ ここまで変更 ★★★★★ */
