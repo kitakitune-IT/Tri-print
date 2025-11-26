@@ -18,14 +18,14 @@ INSERT INTO users (id, username, hash) VALUES (1, 'anonymous', '$2y$10$2YqLgaU3T
 CREATE TABLE IF NOT EXISTS articles ( -- 記事テーブル
     -- IDを推測不能なUUIDに変更
     id CHAR(36) PRIMARY KEY DEFAULT (UUID()), 
-    user_id INT NOT NULL,
-    -- 公開設定を 0=非公開(デフォルト), 1=URL限定, 2=全体公開 に変更
+    user_id INT NULL,-- 今だけnullOKだけど、本来not NULL予定
+    -- 公開設定を 0=非公開(デフォルト), 1=URL限定, 2=全体公開
     isPrivate INT NOT NULL DEFAULT 0,
     title VARCHAR(255) NOT NULL,
     content MEDIUMTEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES users(id) --ON DELETE CASCADE ユーザー機能がデバッグ時には邪魔、本番では付ける
 )DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS tags ( -- タグテーブル
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS likes ( -- いいねテーブル
     article_id CHAR(36) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, article_id),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) --ON DELETE CASCADE
     FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
 )DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS comments ( -- コメントテーブル
     article_id CHAR(36) NOT NULL,
     body TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) --ON DELETE CASCADE,
     FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
 )DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

@@ -2,18 +2,18 @@
 header('Content-Type: text/html; charset=UTF-8');
 define('_APP_EXEC', true);
 
-$cookie_params = session_get_cookie_params();
+// $cookie_params = session_get_cookie_params();
 
-session_set_cookie_params([
-    'lifetime' => $cookie_params['lifetime'], // 0 = ブラウザを閉じるまで
-    'path'     => $cookie_params['path'],     // '/'
-    'domain'   => $cookie_params['domain'],   // ''
-    'secure'   => false,  // ★ 将来的にHTTPSを導入したら true に変更
-    'httponly' => true,   // ★ HttpOnlyを有効化 (JSからのアクセスを禁止)
-    'samesite' => 'Lax'   // ★ SameSiteをLaxに設定 (CSRF対策)
-]);
+// session_set_cookie_params([
+//     'lifetime' => $cookie_params['lifetime'], // 0 = ブラウザを閉じるまで
+//     'path'     => $cookie_params['path'],     // '/'
+//     'domain'   => $cookie_params['domain'],   // ''
+//     'secure'   => false,  // ★ 将来的にHTTPSを導入したら true に変更
+//     'httponly' => true,   // ★ HttpOnlyを有効化 (JSからのアクセスを禁止)
+//     'samesite' => 'Lax'   // ★ SameSiteをLaxに設定 (CSRF対策)
+// ]);
 
-session_start();
+// session_start();
 
 require_once 'common/db_connect.php';
 /**
