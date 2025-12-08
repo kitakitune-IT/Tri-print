@@ -5,39 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Base64 デコーダー/エンコーダー</title>
     <style>
-        /* 基本設定 */
+        /* (前回のCSSと同じため省略...
+           見やすさのため、CSSは前回のものをそのままコピーしてください) */
         html, body {
             height: 100%;
             margin: 0;
             font-family: sans-serif;
             background: #f4f4f4;
         }
-        /* 全体をフレックスコンテナ（縦方向）にする */
         .container {
             display: flex;
             flex-direction: column;
-            height: 100vh; /* ビューポートの高さ全体 */
+            height: 100vh;
         }
-        
-        /* ヘッダーとボタンエリア */
         header {
             padding: 15px 20px;
             background: #fff;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
             border-bottom: 1px solid #ddd;
-            flex-shrink: 0; /* ヘッダーは縮まない */
+            flex-shrink: 0; 
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        header h2 {
-            margin: 0;
-            font-size: 1.2em;
-        }
-        .buttons {
-            display: flex;
-            gap: 10px;
-        }
+        header h2 { margin: 0; font-size: 1.2em; }
+        .buttons { display: flex; flex-wrap: wrap; gap: 10px; }
         button {
             padding: 8px 15px;
             font-size: 14px;
@@ -48,26 +40,26 @@
         }
         #encodeBtn { background: #007bff; }
         #decodeBtn { background: #28a745; }
+        /* ★ 新しいボタンのスタイル */
+        #phpDecodeBtn { background: #ffc107; color: #333; } 
         #saveBtn   { background: #17a2b8; }
         #clearBtn  { background: #dc3545; }
 
-        /* メインの2カラムエリア */
         .main-content {
             display: flex;
-            flex: 1; /* 残りの高さをすべて使う */
+            flex: 1;
             padding: 10px;
             gap: 10px;
+            min-height: 0; /* flexの子が縮小できるように */
         }
-
-        /* 左右のペイン（入力/出力） */
         .pane {
-            flex: 1; /* 左右均等に分割 */
+            flex: 1;
             display: flex;
             flex-direction: column;
             background: #fff;
             border: 1px solid #ccc;
             border-radius: 4px;
-            overflow: hidden; /* textareaがはみ出ないように */
+            overflow: hidden;
         }
         .pane-header {
             padding: 8px 12px;
@@ -76,18 +68,16 @@
             font-weight: bold;
         }
         textarea {
-            flex: 1; /* ペインの残り高さをすべて使う */
+            flex: 1;
             border: none;
             padding: 10px;
             margin: 0;
             font-family: monospace;
             font-size: 14px;
-            resize: none; /* リサイズを無効化 */
-            box-sizing: border-box; /* paddingを含めてサイズ計算 */
+            resize: none;
+            box-sizing: border-box;
         }
-        textarea:focus {
-            outline: none;
-        }
+        textarea:focus { outline: none; }
     </style>
 </head>
 <body>
@@ -99,6 +89,7 @@
             <div class="buttons">
                 <button id="encodeBtn">エンコード →</button>
                 <button id="decodeBtn">← デコード</button>
+                <button id="phpDecodeBtn">☢️ PHP難読化デコード</button>
                 <button id="saveBtn">🗂️ 出力を保存</button>
                 <button id="clearBtn">🗑️ クリア</button>
             </div>
@@ -108,7 +99,7 @@
             
             <div class="pane">
                 <div class="pane-header">入力 (左)</div>
-                <textarea id="input" placeholder="ここに文字列またはBase64を入力..."></textarea>
+                <textarea id="input" placeholder="ここに文字列またはBase64、あるいはPHPコードを入力..."></textarea>
             </div>
             
             <div class="pane">
@@ -117,7 +108,6 @@
             </div>
 
         </div>
-
     </div>
 
     <script>
@@ -125,15 +115,12 @@
         const outputArea = document.getElementById('output');
 
         // --- 日本語（マルチバイト文字）対応のヘルパー関数 ---
-
+        
         // 文字列 (UTF-8) -> Base64
         function utf8ToBase64(str) {
             try {
-                // 1. 文字列をUTF-8のURIコンポーネントにエンコード
-                // 2. %xx をバイナリ文字に変換
                 const utf8Encoded = encodeURIComponent(str)
                     .replace(/%([0-9A-F]{2})/g, (match, p1) => String.fromCharCode('0x' + p1));
-                // 3. btoaでBase64にエンコード
                 return btoa(utf8Encoded);
             } catch (e) {
                 return 'エンコードエラー: ' + e.message;
@@ -143,9 +130,7 @@
         // Base64 -> 文字列 (UTF-8)
         function base64ToUtf8(base64Str) {
             try {
-                // 1. atobでデコード（バイナリ文字列が返る）
                 const decoded = atob(base64Str);
-                // 2. バイナリ文字列をUTF-8としてデコードし、日本語に戻す
                 const utf8Decoded = decodeURIComponent(
                     Array.prototype.map.call(decoded, (c) => {
                         return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
@@ -157,7 +142,7 @@
             }
         }
 
-        // --- イベントリスナー ---
+        // --- 標準のイベントリスナー ---
 
         // エンコード (左 -> 右)
         document.getElementById('encodeBtn').addEventListener('click', () => {
@@ -182,23 +167,69 @@
                 alert("保存する内容がありません。");
                 return;
             }
-            
-            // Blobオブジェクトを作成
             const blob = new Blob([textToSave], { type: 'text/plain;charset=utf-8' });
-            
-            // ダウンロード用のリンクを作成
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'output.txt'; // ダウンロードするファイル名
-            
-            // リンクをクリック（してダウンロードを実行）
-            document.body.appendChild(a); // DOMに追加しないとFirefoxで動作しない場合がある
+            a.download = 'output.txt';
+            document.body.appendChild(a);
             a.click();
-            
-            // 後処理
             document.body.removeChild(a);
-            URL.revokeObjectURL(a.href); // オブジェクトURLを解放
+            URL.revokeObjectURL(a.href);
         });
+
+        // --- ★ 新しい機能: PHP難読化デコード ---
+        document.getElementById('phpDecodeBtn').addEventListener('click', () => {
+            const code = inputArea.value;
+            
+            try {
+                // 1. 変数定義をすべて抽出 ($v1 = "abc"; など)
+                // ([\'"]) : シングルクオートまたはダブルクオート（キャプチャグループ1）
+                // (.*?)   : クオート内の文字列（非貪欲、キャプチャグループ2）
+                // \1      : グループ1と同じクオートで閉じる
+                const varRegex = /\$(\w+)\s*=\s*([\'"])(.*?)\2\s*;/g;
+                const variables = {};
+                let match;
+                while ((match = varRegex.exec(code)) !== null) {
+                    variables[match[1]] = match[3]; // 例: variables['v0'] = '...'
+                }
+
+                if (Object.keys(variables).length === 0) {
+                    throw new Error("Base64が代入された変数（例: $v0 = ...）が見つかりません。");
+                }
+
+                // 2. 結合行を抽出 (例: $merged = $v0 . $v1 . ...;)
+                // \.s* : ドットと、その後の0個以上の空白
+                const mergeRegex = /\$(\w+)\s*=\s*(\$\w+(\s*\.\s*\$\w+)*)\s*;/;
+                const mergeMatch = code.match(mergeRegex);
+                
+                if (!mergeMatch) {
+                    throw new Error("変数を結合する行（例: $merged = $v0 . $v1 ...）が見つかりません。");
+                }
+
+                const mergeString = mergeMatch[2]; // 例: "$v0 . $v1 . $v2"
+                
+                // 3. 結合する変数名リストを作成
+                const varsToMerge = mergeString.split('.')
+                                    .map(v => v.trim().replace('$', '')); // ["v0", "v1", "v2"]
+
+                // 4. 変数名を元に文字列を結合
+                let mergedBase64 = '';
+                for (const varName of varsToMerge) {
+                    if (variables.hasOwnProperty(varName)) {
+                        mergedBase64 += variables[varName];
+                    } else {
+                        throw new Error(`変数 ${varName} の定義が見つかりません。`);
+                    }
+                }
+
+                // 5. 結合したBase64をデコードして出力
+                outputArea.value = base64ToUtf8(mergedBase64);
+
+            } catch (e) {
+                outputArea.value = 'PHP解析エラー: \n' + e.message;
+            }
+        });
+
     </script>
 
 </body>
