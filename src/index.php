@@ -83,8 +83,28 @@ switch ($page_segment) {
 
     case 'article':
         $article_id = $segments[1] ?? null;
+        
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $article_id)) {
+            require_once 'common/db_connect.php';
+            $pdo->query("UPDATE attack_stats SET sqli_count = sqli_count + 1 WHERE id = 1");
+            header('Location: /logs.php?type=sqli');
+            exit;
+        }
+
         $page_to_load = 'pages/article.php';
-        // JSは不要 (今のところ)
+        
+        $css_files[] = '/assets/css/article.css';
+        
+        $js_files[] = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+        break;
+
+        $page_to_load = 'pages/article.php';
+        // 記事表示に必要なJSを追加
+        $js_files[] = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+        break;
+
+    case 'logs.php': // URLが /logs.php の場合
+        $page_to_load = 'logs.php';
         break;
     
     default:
