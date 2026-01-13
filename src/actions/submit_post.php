@@ -1,28 +1,43 @@
 <?php
-// submit_post.php
-// ※ここはフロントコントローラー(index.php)を経由しない場合、
-// 必要な設定ファイル（DB接続など）を個別に読み込む必要があります。
-// ただし、フォルダ構成上 ../common/db_connect.php を参照します。
-
-// セキュリティ上の定数を定義（db_connect.phpのガード用）
+// actions/submit_post.php
 define('_APP_EXEC', true);
-
 require_once __DIR__ . '/../common/db_connect.php';
 
-// POSTメソッド以外は拒否
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: /post');
     exit;
 }
 
-// 1. データの受け取り
+$is_xss_detected = false;
+
+// POSTされた全てのデータを検査
+foreach ($_POST as $key => $value) {
+    if (is_string($value)) {
+        // 危険な文字列が含まれていないかチェック
+        if (stripos($value, '<script') !== false || 
+            stripos($value, 'javascript:') !== false || 
+            stripos($value, 'onload=') !== false ||
+            stripos($value, 'onerror=') !== false) {
+            
+            $is_xss_detected = true;
+            break; // 見つけたらループ終了
+        }
+    }
+}
+
+if ($is_xss_detected) {
+    // 1. カウントアップ
+    $pdo->query("UPDATE attack_stats SET xss_count = xss_count + 1 WHERE id = 1");
+    // 2. ログページへ飛ばす
+    header('Location: /logs.php?type=xss');
+    exit;
+}
+
 $title = $_POST['title'] ?? '';
 $content = $_POST['content'] ?? '';
 $author = $_POST['author'] ?? '';
 $tags_string = $_POST['tags'] ?? '';
 
-// 2. バリデーション（簡易）
-// タイトルと本文は必須
 if (trim($title) === '' || trim($content) === '') {
     die('タイトルと本文は必須です。');
 }
@@ -36,12 +51,6 @@ if (trim($author) === '') {
 
 try {
     $pdo->beginTransaction();
-
-    // --- 記事の保存 ---
-    // UUIDはDB側で自動生成(DEFAULT(UUID()))されるが、
-    // IDを知るためにアプリ側で生成するか、INSERT後に取得する必要がある。
-    // MySQL 8.0+ の DEFAULT(UUID()) は便利だが、直後にIDを知るのが少し手間（LAST_INSERT_IDが効かない）。
-    // そのため、今回はPHP側でUUIDを生成してINSERTする方式を採用すると確実。
     
     // UUID生成用関数
     function generate_uuid() {

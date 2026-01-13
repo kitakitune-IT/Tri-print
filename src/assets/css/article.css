@@ -1,0 +1,81 @@
+/* assets/css/article.css */
+
+/* 記事全体のコンテナ: GitHubスタイルに合わせて幅を制限し、中央寄せ */
+.post-container {
+    max-width: 980px; 
+    margin: 0 auto;
+    background-color: #fff;
+    /* スマホなどで画面端に張り付かないように最低限の余白 */
+    padding-bottom: 50px; 
+}
+
+/* ヘッダーエリア: 本文(markdown-body)の余白に合わせて設定 */
+.article-header {
+    padding: 45px 45px 20px 45px;
+}
+
+/* タイトル */
+.article-title {
+    font-size: 2.5em;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+    line-height: 1.25;
+}
+
+/* メタ情報（名前・日付）の行設定 */
+.article-meta-row {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    color: #555;
+    display: flex;
+    align-items: center;
+}
+
+.meta-label {
+    font-weight: bold;
+    margin-right: 8px;
+    color: #777;
+    min-width: 60px; /* ラベルの幅を揃える */
+}
+
+/* タグ一覧エリア */
+.article-tags {
+    margin-top: 20px;
+}
+
+/* タグのデザイン (GitHub風) */
+.tag-item {
+    display: inline-block;
+    background-color: #ddf4ff;
+    color: #0969da;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 0.85em;
+    margin-right: 8px;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.tag-item:hover {
+    background-color: #cceeff; /* ホバー時の色 */
+    text-decoration: none;
+}
+
+/* ヘッダーと本文の間の区切り線 */
+.header-divider {
+    border: 0;
+    height: 1px;
+    background: #e1e4e8;
+    margin: 0;
+}
+
+/* スマホ対応: 画面が狭いときは余白を減らす */
+@media (max-width: 767px) {
+    .article-header {
+        padding: 20px 15px;
+    }
+    .article-title {
+        font-size: 1.8em;
+    }
+}

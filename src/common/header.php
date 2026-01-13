@@ -14,6 +14,23 @@ $css_files[] = '/assets/css/style.css';
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.0/github-markdown-light.min.css">
+<style>
+    /* GitHubスタイルを適用するエリアの調整 */
+    .markdown-body {
+        box-sizing: border-box;
+        min-width: 200px;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 45px;
+    }
+    /* スマホ対応 */
+    @media (max-width: 767px) {
+        .markdown-body {
+            padding: 15px;
+        }
+    }
+</style>
     <title>Tri-Print</title>
     <?php if (isset($css_files) && is_array($css_files)): ?>
         <?php foreach (array_unique($css_files) as $file): ?>
@@ -31,12 +48,6 @@ $css_files[] = '/assets/css/style.css';
                 </div>
                 <div class="header-right">
                     <a href="/post" class="btn btn-primary">投稿する</a>
-                    <?php if (isset($_SESSION['user_id'])): ?>
-                        <a href="/mypage" class="btn">マイページ</a>
-                    <?php else: ?>
-                        <a href="/login" class="btn">ログイン</a>
-                        <a href="/register" class="btn">新規登録</a>
-                    <?php endif; ?>
                 </div>
             </div>
 

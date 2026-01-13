@@ -34,6 +34,19 @@ CREATE TABLE IF NOT EXISTS article_tags (
     FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
 )DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS attack_stats (
+    id INT PRIMARY KEY, -- 常に 1 のレコードだけを使う
+    xss_count INT DEFAULT 0,
+    csrf_count INT DEFAULT 0,
+    sqli_count INT DEFAULT 0
+)DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 初期値 (全て0回) をセット
+-- ON DUPLICATE KEY UPDATE は、既にレコードがある場合にエラーにせず何もしないための保険です
+INSERT INTO attack_stats (id, xss_count, csrf_count, sqli_count) 
+VALUES (1, 0, 0, 0) 
+ON DUPLICATE KEY UPDATE id = id;
+
 -- ★INSERT文に name カラムと値を追加
 INSERT INTO articles (title, content, isPrivate, name) VALUES
 ('最初の投稿です', 'これはテスト投稿の本文です。DockerとPHPの環境構築が完了しました。', 2, '管理人'),
