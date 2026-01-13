@@ -1,0 +1,281 @@
+/* post.css */
+
+/* (1. コンテナ, 2. タイトル, 3. タグ入力 は変更なし) */
+.post-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+#post-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+#post-title {
+    width: 100%;
+    font-size: 1.8em;
+    font-weight: bold;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+.post-tags-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 5px;
+}
+#tags-ui {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.tag-item {
+    background-color: #e0e0e0;
+    color: #333;
+    font-size: 0.9em;
+    padding: 4px 8px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.tag-remove {
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+#post-tags-input {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    padding: 5px;
+    font-size: 1em;
+    min-width: 200px;
+}
+
+/* 4. Markdownツールバー (変更なし) */
+.md-toolbar {
+    padding: 8px;
+    background-color: #f5f5f5;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.md-btn {
+    padding: 5px 10px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    border-radius: 4px;
+    font-weight: bold;
+}
+.md-btn-group {
+    display: flex;
+}
+.md-btn-group .md-btn-main {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+}
+.md-btn-group .md-btn-toggle {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+.md-dropdown {
+    position: relative; 
+}
+.md-dropdown-menu {
+    position: absolute;
+    top: 100%; 
+    left: 0;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    z-index: 20;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 150px;
+}
+.md-dropdown-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    text-align: left;
+    border-radius: 4px;
+}
+.md-dropdown-item:hover {
+    background-color: #f0f0f0;
+}
+.md-dropdown-item.selected { 
+    background-color: #e0e0e0;
+    font-weight: bold;
+}
+
+/* 4c. テーブルコントロール (変更なし) */
+.md-table-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0px 5px; 
+    border: 1px solid #ccc;
+    background-color: #fff;
+    border-radius: 4px;
+}
+.md-table-controls .md-btn {
+    border: none;
+    border-right: 1px solid #ccc;
+    border-radius: 3px 0 0 3px;
+    margin: -1px 0 -1px -1px; 
+}
+.md-table-controls label {
+    font-size: 0.9em;
+}
+.md-table-controls input[type="number"] {
+    width: 50px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* 4d. ヘルパーテキスト切り替え (これが無いとJSがエラーになる) */
+.md-helper-toggle {
+    margin-left: auto; /* ★ これで右端に寄せる */
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9em;
+    padding-right: 10px; /* ツールバー右端の余白 */
+}
+.md-helper-toggle label {
+    cursor: pointer;
+    user-select: none; /* ラベル選択を無効化 */
+}
+
+/* (5. 本文入力エリア, 6. プレビュー は変更なし) */
+.post-editor-area {
+    display: flex;
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 0 0 4px 4px;
+    overflow: hidden; 
+}
+.editor-left, .editor-right {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+}
+.editor-left {
+    border-right: 1px solid #ccc;
+}
+#post-content {
+    flex-grow: 1;
+    border: none;
+    outline: none;
+    padding: 15px;
+    font-size: 1em;
+    line-height: 1.6;
+    resize: none;
+    height: 70vh;
+    overflow-y: auto;
+}
+.editor-right {
+    background-color: #fafafa;
+}
+#post-preview {
+    padding: 15px;
+    flex-grow: 1;
+    height: 70vh;
+    overflow-y: auto;
+}
+/* (Markdownプレビュースタイルも変更なし) */
+.markdown-body h1, .markdown-body h2, .markdown-body h3,
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+    border-bottom: 1px solid #eaecef;
+    padding-bottom: .3em;
+    margin-top: 24px;
+}
+.markdown-body p {
+    line-height: 1.6;
+}
+.markdown-body code {
+    background-color: rgba(27,31,35,.05);
+    padding: .2em .4em;
+    border-radius: 3px;
+}
+.markdown-body pre {
+    background-color: #f6f8fa;
+    padding: 16px;
+    border-radius: 3px;
+    overflow: auto;
+}
+.markdown-body blockquote {
+    padding: 0 1em;
+    color: #6a737d;
+    border-left: .25em solid #dfe2e5;
+    margin-left: 0;
+}
+.markdown-body ul, .markdown-body ol {
+    padding-left: 2em;
+}
+.markdown-body table {
+    border-collapse: collapse;
+}
+.markdown-body th, .markdown-body td {
+    border: 1px solid #dfe2e5;
+    padding: 6px 13px;
+}
+
+/* ( .hidden は変更なし、末尾に配置) */
+.hidden {
+    display: none;
+}
+
+/* ★追加: 名前入力欄のスタイル */
+.post-author-input {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.post-author-input label {
+    font-weight: bold;
+    color: #555;
+}
+.post-author-input input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+    width: 300px; /* 程よい幅に */
+}
+
+/* ★追加: 送信ボタンエリア（右寄せ） */
+.form-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end; /* 右端に寄せる */
+    padding-bottom: 40px; /* フッターとの余白 */
+}
+
+.btn-large {
+    padding: 10px 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+}

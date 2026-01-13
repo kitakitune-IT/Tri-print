@@ -2,7 +2,18 @@
 header('Content-Type: text/html; charset=UTF-8');
 define('_APP_EXEC', true);
 
-session_start();
+// $cookie_params = session_get_cookie_params();
+
+// session_set_cookie_params([
+//     'lifetime' => $cookie_params['lifetime'], // 0 = ブラウザを閉じるまで
+//     'path'     => $cookie_params['path'],     // '/'
+//     'domain'   => $cookie_params['domain'],   // ''
+//     'secure'   => false,  // ★ 将来的にHTTPSを導入したら true に変更
+//     'httponly' => true,   // ★ HttpOnlyを有効化 (JSからのアクセスを禁止)
+//     'samesite' => 'Lax'   // ★ SameSiteをLaxに設定 (CSRF対策)
+// ]);
+
+// session_start();
 
 require_once 'common/db_connect.php';
 /**
@@ -13,9 +24,11 @@ require_once 'common/db_connect.php';
 require_once 'common/db_connect.php';
 
 // --- ロジック部分 ---
-// 1. 読み込むJSファイルを管理する配列を準備
+// 1. 読み込むJS/CSSファイルを管理する配列を準備
 $js_files = [];
-$page_to_load = ''; // 読み込むページファイルを保存する変数
+$css_files = []; // CSS配列を追加
+$page_to_load = ''; 
+$error_message = ''; // login.php用
 
 // 2. ルーティング処理
 $request_uri = $_SERVER['REQUEST_URI'];
@@ -33,10 +46,10 @@ if ($page_segment === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // trim() は念のため残しておきます
     if ($user && password_verify(trim($password), trim($user['hash']))) {
-        session_regenerate_id(true); // これでエラーが出なくなる
+        session_regenerate_id(true); 
         $_SESSION['user_id'] = $user['id'];
         
-        header('Location: /'); // これでエラーが出なくなる
+        header('Location: /'); 
         exit;
     } else {
         // ページ側（login.php）にエラーメッセージを渡す
@@ -49,12 +62,24 @@ switch ($page_segment) {
 
     case 'top':
         $page_to_load = 'pages/home.php';
-        // JSは不要
         break;
 
     case 'login':
         $page_to_load = 'pages/login.php';
         break;
+
+    case 'post':
+    // ログインチェック
+    // if (!isset($_SESSION['user_id'])) {
+    //     header('Location: /login'); // ログインしてなければ/loginへ
+    //     exit;
+    // }
+    $page_to_load = 'pages/post.php';
+    // 必要なCSSとJSを指定
+    $css_files[] = '/assets/css/post.css';
+    $js_files[] = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js'; // Markdownパーサー
+    $js_files[] = '/assets/js/post.js';
+    break;
 
     case 'article':
         $article_id = $segments[1] ?? null;

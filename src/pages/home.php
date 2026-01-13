@@ -27,7 +27,7 @@ try {
         LEFT JOIN
             tags AS t ON at.tag_id = t.id
         WHERE
-            a.isPrivate = 0 -- 公開記事のみ (init.sqlのisPrivateカラムを参照)
+            a.isPrivate = 2 -- 公開記事のみ (init.sqlのisPrivateカラムを参照)
         GROUP BY
             a.id -- 記事IDごとに結果をまとめる
         ORDER BY
