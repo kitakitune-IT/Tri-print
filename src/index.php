@@ -69,11 +69,6 @@ switch ($page_segment) {
         break;
 
     case 'post':
-    // ログインチェック
-    // if (!isset($_SESSION['user_id'])) {
-    //     header('Location: /login'); // ログインしてなければ/loginへ
-    //     exit;
-    // }
     $page_to_load = 'pages/post.php';
     // 必要なCSSとJSを指定
     $css_files[] = '/assets/css/post.css';

@@ -76,3 +76,61 @@ body {
     color: #fff;
     border-color: #007bff;
 }
+
+/* assets/css/style.css の続きに追加 */
+
+/* --- メインコンテンツのレイアウト --- */
+.container {
+    max-width: 980px; /* 記事ページと同じ幅に制限 */
+    margin: 0 auto;   /* 中央寄せ */
+    padding: 40px 20px; /* 上下に40px、左右に20pxの余白 */
+    background-color: #fff;
+}
+
+/* 見出し (新着記事) */
+.container h2 {
+    font-size: 1.8em;
+    border-bottom: 1px solid #eaecef;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+/* --- 記事リストのデザイン --- */
+.article-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.article-item {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.article-item h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.4em;
+}
+
+.article-item h3 a {
+    text-decoration: none;
+    color: #1a0dab; /* リンクらしい青色 */
+}
+
+.article-item h3 a:hover {
+    text-decoration: underline;
+    color: #0366d6;
+}
+
+/* --- タグのデザイン (記事ページと統一) --- */
+/* home.php では <span class="tag"> が使われているためそれに適用 */
+.tag {
+    display: inline-block;
+    background-color: #ddf4ff; /* 水色背景 */
+    color: #0969da;            /* 青文字 */
+    padding: 4px 10px;
+    border-radius: 15px;       /* 丸み */
+    font-size: 0.85em;
+    margin-right: 8px;
+    font-weight: 600;
+}
