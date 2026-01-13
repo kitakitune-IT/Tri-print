@@ -81,6 +81,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 最新部分、フォーム送信時にタグを分解して隠しフィールドへセット
+    const postForm = document.getElementById('post-form');
+    const hiddenTagsInput = document.getElementById('hidden-tags');
+
+    if (postForm) {
+        postForm.addEventListener('submit', (e) => {
+            
+            // 配列 tags をカンマ区切りの文字列に変換して隠しフィールドにセット
+            hiddenTagsInput.value = tags.join(',');
+        });
+    }
+
 
     // ===================================
     // --- 2. Markdownプレビュー処理 ---

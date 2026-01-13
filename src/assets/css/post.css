@@ -245,3 +245,37 @@
 .hidden {
     display: none;
 }
+
+/* ★追加: 名前入力欄のスタイル */
+.post-author-input {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.post-author-input label {
+    font-weight: bold;
+    color: #555;
+}
+.post-author-input input {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+    width: 300px; /* 程よい幅に */
+}
+
+/* ★追加: 送信ボタンエリア（右寄せ） */
+.form-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end; /* 右端に寄せる */
+    padding-bottom: 40px; /* フッターとの余白 */
+}
+
+.btn-large {
+    padding: 10px 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+}

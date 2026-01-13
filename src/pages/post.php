@@ -6,21 +6,27 @@ if (!defined('_APP_EXEC')) {
 ?>
 
 <div class="post-container">
-    <form id="post-form" onsubmit="return false;">
+    <form id="post-form" action="/actions/submit_post.php" method="POST">
         
         <div class="post-header">
-            <input type="text" id="post-title" name="title" placeholder="記事のタイトル" maxlength="255">
+            <input type="text" id="post-title" name="title" placeholder="記事のタイトル" maxlength="255" required>
         </div>
+        
         <div class="post-tags-container">
             <div id="tags-ui"></div>
             <input type="text" id="post-tags-input" placeholder="タグ (半角スペースまたはEnterで確定)">
+            <input type="hidden" name="tags" id="hidden-tags">
         </div>
         <div id="tag-limit-warning" class="hidden" style="color: red; font-size: 0.9em; margin-left: 10px;">
             設定できるタグは10個までです！
         </div>
 
+        <div class="post-author-input">
+            <label for="post-author">投稿者名:</label>
+            <input type="text" id="post-author" name="author" placeholder="名無しの旅人" maxlength="100">
+        </div>
+
         <div class="md-toolbar">
-            
             <div class="md-btn-group md-dropdown">
                 <button type="button" id="md-h-insert" class="md-btn md-btn-main">見出し 1 (#)</button>
                 <button type="button" id="md-h-toggle" class="md-btn md-btn-toggle">▼</button>
@@ -50,16 +56,19 @@ if (!defined('_APP_EXEC')) {
                 <input type="checkbox" id="md-helper-check" checked>
                 <label for="md-helper-check">ヘルパーテキスト</label>
             </div>
-
         </div>
 
         <div class="post-editor-area">
             <div class="editor-left">
-                <textarea id="post-content" name="content" placeholder="記事の本文をMarkdownで入力..."></textarea>
+                <textarea id="post-content" name="content" placeholder="記事の本文をMarkdownで入力..." required></textarea>
             </div>
             <div class="editor-right">
                 <div id="post-preview" class="markdown-body"></div>
             </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-large">記事を投稿する</button>
         </div>
         
     </form>
