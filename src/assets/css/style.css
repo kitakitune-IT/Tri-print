@@ -134,3 +134,35 @@ body {
     margin-right: 8px;
     font-weight: 600;
 }
+/* --- ページネーション --- */
+.pagination {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center; /* 中央寄せ */
+    gap: 8px; /* ボタン同士の間隔 */
+}
+
+.page-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #0366d6;
+    background-color: #fff;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.page-btn:hover {
+    background-color: #f0f8ff;
+    border-color: #c8e1ff;
+}
+
+/* 現在のページ（ハイライト） */
+.page-btn.active {
+    background-color: #0366d6;
+    color: #fff;
+    border-color: #0366d6;
+    pointer-events: none; /* クリック無効化 */
+}

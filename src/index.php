@@ -32,7 +32,13 @@ $error_message = ''; // login.php用
 
 // 2. ルーティング処理
 $request_uri = $_SERVER['REQUEST_URI'];
-$path = ltrim($request_uri, '/');
+
+// URLからパス部分だけを取り出す (例: "/?page=2" -> "/")
+$parsed_path = parse_url($request_uri, PHP_URL_PATH);
+
+// 先頭のスラッシュを削除
+$path = ltrim($parsed_path, '/');
+
 $segments = explode('/', $path);
 $page_segment = $segments[0] ?? ''; 
 
