@@ -361,4 +361,100 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // ===================================
+    // --- 5. 画像アップロード処理 ---
+    // ===================================
+    
+    // HTML側に以下のIDを持つ要素がある前提で動作します
+    // ボタン: id="upload-btn"
+    // 隠しinput: id="file-input"
+    // ステータス表示: id="upload-status"
+    
+    const uploadBtn = document.getElementById('upload-btn');
+    const fileInput = document.getElementById('file-input');
+    const uploadStatus = document.getElementById('upload-status');
+
+    // 画像挿入ヘルパー関数
+    function insertImageMarkdown(name, url) {
+        const markdown = `\n![${name}](${url})\n`;
+        const start = contentInput.selectionStart;
+        const end = contentInput.selectionEnd;
+        const text = contentInput.value;
+
+        // カーソル位置に挿入
+        contentInput.value = text.substring(0, start) + markdown + text.substring(end);
+        
+        // カーソルを挿入後の位置へ移動してフォーカス
+        const newPos = start + markdown.length;
+        contentInput.setSelectionRange(newPos, newPos);
+        contentInput.focus();
+        
+        // プレビュー更新
+        updatePreview(); 
+    }
+
+    // 実際のアップロード処理を行う関数
+    function uploadImage(file) {
+        if (!uploadStatus) return;
+
+        // UI更新
+        uploadStatus.innerText = 'アップロード中...';
+        if (uploadBtn) uploadBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('image', file);
+
+        fetch('/actions/upload_image.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                insertImageMarkdown(data.name, data.url);
+                uploadStatus.innerText = '挿入しました！';
+            } else {
+                uploadStatus.innerText = 'エラー: ' + (data.error || '不明なエラー');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            uploadStatus.innerText = '通信エラー';
+        })
+        .finally(() => {
+            if (uploadBtn) uploadBtn.disabled = false;
+            if (fileInput) fileInput.value = ''; // inputをリセット
+            setTimeout(() => { uploadStatus.innerText = ''; }, 3000);
+        });
+    }
+
+    // A. 「画像を挿入」ボタンをクリックした時の処理
+    if (uploadBtn && fileInput) {
+        uploadBtn.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                uploadImage(fileInput.files[0]);
+            }
+        });
+    }
+
+    // B. テキストエリアへの「ペースト」時の処理
+    if (contentInput) {
+        contentInput.addEventListener('paste', (e) => {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            
+            for (const item of items) {
+                if (item.kind === 'file' && item.type.startsWith('image/')) {
+                    // 画像ファイルが見つかった場合
+                    e.preventDefault(); // デフォルトの貼り付けをキャンセル
+                    const file = item.getAsFile();
+                    uploadImage(file);
+                    return; // 1枚処理したら終了
+                }
+            }
+        });
+    }
 });

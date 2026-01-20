@@ -17,7 +17,7 @@ $total_pages = 0; // 総ページ数
 try {
     // --- 2. 総記事数をカウントする ---
     // LIMITをつける前の「全件」が何個あるかを知る必要がある
-    $count_sql = "SELECT COUNT(*) FROM articles WHERE isPrivate = 2";
+    $count_sql = "SELECT COUNT(*) FROM articles WHERE isPrivate = 2 AND type = 1";
     $count_stmt = $pdo->query($count_sql);
     $total_count = $count_stmt->fetchColumn(); // 数字が1つだけ返ってくる
 
@@ -48,7 +48,7 @@ try {
         LEFT JOIN
             tags AS t ON at.tag_id = t.id
         WHERE
-            a.isPrivate = 2
+            a.isPrivate = 2 AND a.type = 1
         GROUP BY
             a.id
         ORDER BY
