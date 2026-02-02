@@ -104,6 +104,33 @@ switch ($page_segment) {
         $js_files[] = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
         break;
 
+    // index.php の switch文の中
+
+    case 'questions':
+            // 単純に一覧ページを表示するだけ
+            $page_to_load = 'pages/questions.php';
+            break;
+
+        // --- 2. 質問詳細ページ (単数形: /question/ID) ---
+    case 'question':
+        $article_id = $segments[1] ?? null;
+
+        // IDの形式チェック
+        if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $article_id)) {
+            require_once 'common/db_connect.php';
+            $pdo->query("UPDATE attack_stats SET sqli_count = sqli_count + 1 WHERE id = 1");
+            header('Location: /logs.php?type=sqli');
+            exit;
+        }
+
+        // 詳細ページを読み込む
+        $page_to_load = 'pages/question.php';
+        
+        // 必要なCSS/JS
+        $css_files[] = '/assets/css/article.css'; 
+        $js_files[] = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+        break;
+
     case 'logs.php': // URLが /logs.php の場合
         $page_to_load = 'logs.php';
         break;

@@ -47,7 +47,8 @@ $css_files[] = '/assets/css/style.css';
                     <button class="search-button">🔍</button>
                 </div>
                 <div class="header-right">
-                    <a href="/post" class="btn btn-primary">投稿する</a>
+                    <a href="/post?type=1" class="btn btn-primary">記事を投稿</a>
+                    <a href="/post?type=2" class="btn btn-primary">質問を投稿</a>
                 </div>
             </div>
 
@@ -55,7 +56,7 @@ $css_files[] = '/assets/css/style.css';
                 <ul>
                     <li><a href="/">ホーム</a></li>
                     <li><a href="/questions">質問</a></li>
-                    <li><a href="/bookmarks">ブックマーク</a></li>
+                    <!-- <li><a href="/bookmarks">ブックマーク</a></li> -->
                 </ul>
             </nav>
         </div>

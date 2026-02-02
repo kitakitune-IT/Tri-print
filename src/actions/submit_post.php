@@ -37,6 +37,10 @@ $title = $_POST['title'] ?? '';
 $content = $_POST['content'] ?? '';
 $author = $_POST['author'] ?? '';
 $tags_string = $_POST['tags'] ?? '';
+$type = filter_input(INPUT_POST, 'type', FILTER_VALIDATE_INT);
+if ($type !== 1 && $type !== 2) {
+    $type = 1;
+}
 
 if (trim($title) === '' || trim($content) === '') {
     die('タイトルと本文は必須です。');
@@ -66,15 +70,16 @@ try {
 
     // 記事INSERT
     $stmt = $pdo->prepare("
-        INSERT INTO articles (id, title, content, name, isPrivate)
-        VALUES (:id, :title, :content, :name, 2)
+        INSERT INTO articles (id, title, content, name, isPrivate, type)
+        VALUES (:id, :title, :content, :name, 2, :type)
     ");
     // isPrivate: 2 (全体公開) で固定
     $stmt->execute([
         ':id' => $new_article_id,
         ':title' => $title,
         ':content' => $content,
-        ':name' => $author
+        ':name' => $author,
+        ':type' => $type
     ]);
 
     // --- タグの保存 ---
@@ -112,9 +117,12 @@ try {
 
     $pdo->commit();
 
-    // 4. 成功時のリダイレクト
-    // 記事詳細ページへ飛ばす (まだページ詳細の中身はないがURLは有効)
-    header('Location: /article/' . $new_article_id);
+    if ($type === 2) {
+        // header('Location: /questions/' . $new_article_id); // 将来的にこうする
+        header('Location: /article/' . $new_article_id);
+    } else {
+        header('Location: /article/' . $new_article_id);
+    }
     exit;
 
 } catch (Exception $e) {

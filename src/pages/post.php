@@ -1,15 +1,27 @@
 <?php
-// 司令塔(index.php)経由で実行されたかを確認
-if (!defined('_APP_EXEC')) {
-    die('不正なアクセスです。');
-}
+// pages/post.php
+if (!defined('_APP_EXEC')) { die('不正なアクセスです。'); }
+
+// ★追加: URLパラメータから投稿タイプを取得 (デフォルトは1:記事)
+$init_type = isset($_GET['type']) && $_GET['type'] == 2 ? 2 : 1;
 ?>
 
 <div class="post-container">
     <form id="post-form" action="/actions/submit_post.php" method="POST">
         
+        <div class="post-type-selector" style="margin-bottom: 15px; padding: 10px; background-color: #f9f9f9; border-radius: 4px; border: 1px solid #eee;">
+            <label style="margin-right: 20px; font-weight: bold; cursor: pointer;">
+                <input type="radio" name="type" value="1" <?php echo $init_type === 1 ? 'checked' : ''; ?>> 
+                記事を書く
+            </label>
+            <label style="font-weight: bold; cursor: pointer;">
+                <input type="radio" name="type" value="2" <?php echo $init_type === 2 ? 'checked' : ''; ?>> 
+                質問する
+            </label>
+        </div>
+
         <div class="post-header">
-            <input type="text" id="post-title" name="title" placeholder="記事のタイトル" maxlength="255" required>
+            <input type="text" id="post-title" name="title" placeholder="タイトル" maxlength="255" required>
         </div>
         
         <div class="post-tags-container">
@@ -24,6 +36,15 @@ if (!defined('_APP_EXEC')) {
         <div class="post-author-input">
             <label for="post-author">投稿者名:</label>
             <input type="text" id="post-author" name="author" placeholder="名無しの旅人" maxlength="100">
+        </div>
+
+        <div style="margin-bottom: 5px; display: flex; gap: 10px; align-items: center;">
+            <button type="button" id="upload-btn" class="btn" style="padding: 5px 10px; font-size: 0.9em; background-color: #eee; color: #333; border: 1px solid #ccc; cursor: pointer;">
+                画像を挿入
+            </button>
+            <span id="upload-status" style="font-size: 0.8em; color: #666;"></span>
+            
+            <input type="file" id="file-input" style="display: none;" accept="image/*">
         </div>
 
         <div class="md-toolbar">

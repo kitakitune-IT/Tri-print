@@ -4,42 +4,39 @@ if (!defined('_APP_EXEC')) { die('不正なアクセスです。'); }
 
 // --- 1. ページネーションの設定 ---
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
-// pageパラメータがない、または1未満の場合は 1ページ目とする
 if (!$page || $page < 1) {
     $page = 1;
 }
-$limit = 20; // 1ページあたりの表示件数
-$offset = ($page - 1) * $limit; // 何件目から取得するか
-
+$limit = 20; 
+$offset = ($page - 1) * $limit; 
 $articles = [];
-$total_pages = 0; // 総ページ数
+$total_pages = 0; 
 
 try {
     // --- 2. 総記事数をカウントする ---
-    // LIMITをつける前の「全件」が何個あるかを知る必要がある
-    $count_sql = "SELECT COUNT(*) FROM articles WHERE isPrivate = 2";
+    $count_sql = "SELECT COUNT(*) FROM articles WHERE isPrivate = 2 AND type = 1";
     $count_stmt = $pdo->query($count_sql);
-    $total_count = $count_stmt->fetchColumn(); // 数字が1つだけ返ってくる
+    $total_count = $count_stmt->fetchColumn();
 
-    // 総ページ数の計算 (切り上げ)
-    // 例: 21件 ÷ 20 = 1.05 -> ceilで 2ページ
     if ($total_count > 0) {
         $total_pages = ceil($total_count / $limit);
     } else {
         $total_pages = 1;
     }
 
-    // もし指定されたページが総ページ数より大きければ、最終ページに補正する
     if ($page > $total_pages) {
         $page = $total_pages;
         $offset = ($page - 1) * $limit;
     }
 
-    // --- 3. 記事データの取得 (LIMITとOFFSETを追加) ---
+    // --- 3. 記事データの取得 ---
+    // ★修正点: a.name, a.created_at を追加しました
     $sql = "
         SELECT
             a.id,
             a.title,
+            a.name,
+            a.created_at,
             GROUP_CONCAT(t.name SEPARATOR ', ') AS tags_list
         FROM
             articles AS a
@@ -48,7 +45,7 @@ try {
         LEFT JOIN
             tags AS t ON at.tag_id = t.id
         WHERE
-            a.isPrivate = 2
+            a.isPrivate = 2 AND a.type = 1
         GROUP BY
             a.id
         ORDER BY
@@ -56,7 +53,6 @@ try {
         LIMIT :limit OFFSET :offset
     ";
     
-    // LIMITとOFFSETは動的なのでプレースホルダーを使う
     $stmt = $pdo->prepare($sql);
     $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
     $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
@@ -69,7 +65,10 @@ try {
 ?>
 
 <div class="container">
-    <h2>新着記事</h2>
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eaecef; padding-bottom: 10px; margin-bottom: 20px;">
+        <h2 style="border: none; margin: 0;">新着記事</h2>
+        <a href="/post?type=1" class="btn btn-primary">記事を書く</a>
+    </div>
     
     <div class="article-list">
         <?php if (empty($articles)): ?>
@@ -77,13 +76,21 @@ try {
         <?php else: ?>
             <?php foreach ($articles as $article): ?>
                 <article class="article-item">
+                    <div style="margin-bottom: 5px;">
+                        <span style="background: #3498db; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">記事</span>
+                        <span style="font-size: 0.85em; color: #666; margin-left: 8px;">
+                            <?php echo htmlspecialchars($article['name']); ?> さん
+                            (<?php echo date('Y/m/d', strtotime($article['created_at'])); ?>)
+                        </span>
+                    </div>
+
                     <h3>
                         <a href="/article/<?php echo htmlspecialchars($article['id'], ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8'); ?>
                         </a>
                     </h3>
                     <?php if (!empty($article['tags_list'])): ?>
-                        <div class="tags">
+                        <div class="tags" style="margin-top: 8px;">
                             <?php 
                             $tags = explode(', ', htmlspecialchars($article['tags_list'], ENT_QUOTES, 'UTF-8'));
                             ?>
@@ -100,24 +107,19 @@ try {
     <?php if ($total_pages > 1): ?>
         <div class="pagination">
             <?php
-            // 表示するボタンの範囲を計算（スライディングウィンドウ）
-            $range = 5; // 最大表示ボタン数
-            
-            // 基本の開始・終了位置（自分を中心に ±2）
+            $range = 5; 
             $start_page = $page - 2;
             $end_page = $page + 2;
 
-            // 補正1: 開始が1より小さくなる場合
             if ($start_page < 1) {
-                $end_page += (1 - $start_page); // 足りない分を後ろに足す
+                $end_page += (1 - $start_page); 
                 $start_page = 1;
             }
 
-            // 補正2: 終了が総ページ数を超える場合
             if ($end_page > $total_pages) {
-                $start_page -= ($end_page - $total_pages); // 足りない分を前に足す
+                $start_page -= ($end_page - $total_pages); 
                 $end_page = $total_pages;
-                // 再補正: それでも開始が1未満になってしまったら1に戻す
+                
                 if ($start_page < 1) {
                     $start_page = 1;
                 }
