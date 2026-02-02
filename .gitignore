@@ -7,3 +7,5 @@ vendor/
 
 # Environment file (important for security)
 .env
+
+src/uploads/
