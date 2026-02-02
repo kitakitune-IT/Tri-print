@@ -4,7 +4,7 @@ if (!defined('_APP_EXEC')) { die('不正なアクセスです。'); }
 
 // 2. 記事データの取得処理 (前回と同じ)
 try {
-    $stmt = $pdo->prepare("SELECT * FROM articles WHERE id = :id");
+    $stmt = $pdo->prepare("SELECT * FROM articles WHERE id = :id AND type = 1");
     $stmt->execute([':id' => $article_id]);
     $article = $stmt->fetch();
 

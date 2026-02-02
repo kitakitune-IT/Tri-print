@@ -85,7 +85,7 @@ try {
                     </div>
                     
                     <h3>
-                        <a href="/questions/<?php echo htmlspecialchars($article['id'], ENT_QUOTES, 'UTF-8'); ?>">
+                        <a href="/question/<?php echo htmlspecialchars($article['id'], ENT_QUOTES, 'UTF-8'); ?>">
                             <?php echo htmlspecialchars($article['title'], ENT_QUOTES, 'UTF-8'); ?>
                         </a>
                     </h3>

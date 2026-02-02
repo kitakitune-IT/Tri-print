@@ -56,7 +56,7 @@ $css_files[] = '/assets/css/style.css';
                 <ul>
                     <li><a href="/">ホーム</a></li>
                     <li><a href="/questions">質問</a></li>
-                    <li><a href="/bookmarks">ブックマーク</a></li>
+                    <!-- <li><a href="/bookmarks">ブックマーク</a></li> -->
                 </ul>
             </nav>
         </div>
