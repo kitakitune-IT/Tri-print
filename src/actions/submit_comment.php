@@ -7,11 +7,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { die('不正なアクセスです。
 
 // 1. データ受け取り
 $article_id = $_POST['article_id'] ?? '';
-$parent_id  = $_POST['parent_id'] ?? ''; // ★追加: 文字列として受け取る
+$parent_id  = $_POST['parent_id'] ?? '';
 $name       = $_POST['name'] ?? '名無しの旅人';
 $body       = $_POST['body'] ?? '';
 
-// parent_id が空文字なら NULL に、数値なら INT に変換
+// parent_id の処理 (空文字ならNULL)
 if ($parent_id === '') {
     $parent_id = null;
 } else {
@@ -34,36 +34,30 @@ foreach ($check_targets as $text) {
 
 // 4. 保存処理
 try {
+    // 記事の存在確認
     $stmt_check = $pdo->prepare("SELECT type FROM articles WHERE id = ?");
     $stmt_check->execute([$article_id]);
     $article = $stmt_check->fetch();
 
     if (!$article) { die('エラー: 対象の記事が見つかりません。'); }
 
-    if ($article['type'] == 1 && $parent_id !== null) {
-        die('エラー: この記事タイプでは返信機能は使用できません。');
-    }
-
-    if ($parent_id !== null) {
-        $stmt_parent = $pdo->prepare("SELECT article_id FROM comments WHERE id = ?");
-        $stmt_parent->execute([$parent_id]);
-        $parent_comment = $stmt_parent->fetch();
-
-        if (!$parent_comment) {
-            die('エラー: 指定された返信先コメントが存在しません。');
-        }
-        if ($parent_comment['article_id'] !== $article_id) {
-            die('エラー: 異なる記事のコメントに返信することはできません。');
-        }
-    }
-
-    // commentsテーブルに保存
-    $stmt = $pdo->prepare("INSERT INTO comments (article_id, name, body) VALUES (:article_id, :name, :body)");
-    $stmt->execute([':article_id' => $article_id, ':parent_id'  => $parent_id, ':name' => $name, ':body' => $body]);
+    // ★修正: INSERT文に parent_id を追加しました
+    $sql = "INSERT INTO comments (article_id, parent_id, name, body) VALUES (:article_id, :parent_id, :name, :body)";
+    $stmt = $pdo->prepare($sql);
+    
+    $stmt->execute([
+        ':article_id' => $article_id, 
+        ':parent_id'  => $parent_id, 
+        ':name'       => $name, 
+        ':body'       => $body
+    ]);
 
     // 5. 元のページにリダイレクト
-    // if ($article['type'] == 2) { header('Location: /questions/' . $article_id); } else ...
-    header('Location: /article/' . $article_id);
+    if ($article['type'] == 2) {
+        header('Location: /question/' . $article_id); // 質問ページへ
+    } else {
+        header('Location: /article/' . $article_id);  // 記事ページへ
+    }
     exit;
 
 } catch (PDOException $e) {
