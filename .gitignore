@@ -8,3 +8,4 @@ vendor/
 # Environment file (important for security)
 .env
 *.txt
+src/*.txt
