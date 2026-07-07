@@ -7,4 +7,4 @@ vendor/
 
 # Environment file (important for security)
 .env
-.txt
+*.txt
